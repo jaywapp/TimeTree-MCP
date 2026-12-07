@@ -80,6 +80,7 @@ function createClientUuid(): string {
 export class TimeTreeAPIClient {
   private authManager: TimeTreeAuthManager;
   private rateLimiter: RateLimiter;
+  private pendingAuthentication?: Promise<void>;
 
   constructor(authManager: TimeTreeAuthManager) {
     this.authManager = authManager;
@@ -91,7 +92,11 @@ export class TimeTreeAPIClient {
   /** Ensure we're authenticated before making API calls. */
   private async ensureAuthenticated(): Promise<void> {
     if (!this.authManager.isAuthenticated()) {
-      await this.authManager.authenticate();
+      // Share one login between concurrent tool calls instead of logging in once per call.
+      this.pendingAuthentication ??= this.authManager.authenticate().finally(() => {
+        this.pendingAuthentication = undefined;
+      });
+      await this.pendingAuthentication;
     }
   }
 
