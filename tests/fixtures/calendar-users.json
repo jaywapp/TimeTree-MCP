@@ -1,0 +1,6 @@
+{
+  "calendar_users": [
+    { "id": 11, "user_id": 21, "name": "Fixture Owner", "role": 1, "deactivated_at": null, "birth_day": null },
+    { "id": 12, "user_id": 22, "name": "Fixture Member", "role": 0, "deactivated_at": null }
+  ]
+}

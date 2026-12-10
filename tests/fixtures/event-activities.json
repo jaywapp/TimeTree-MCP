@@ -1,0 +1,23 @@
+{
+  "event_activities": [
+    {
+      "id": "fixture-activity-1",
+      "event_id": "fixture-event-0001",
+      "calendar_id": 900001,
+      "type": 0,
+      "author_id": 21,
+      "author_type": "user",
+      "attachment": { "content": "fixture comment" },
+      "deactivated_at": null,
+      "created_at": 1700000960000
+    },
+    {
+      "id": "fixture-activity-2",
+      "event_id": "fixture-event-0001",
+      "type": 1,
+      "author_id": 21,
+      "attachment": { "items": [] }
+    }
+  ],
+  "since": 1700000960000
+}

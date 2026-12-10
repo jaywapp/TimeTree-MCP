@@ -1,0 +1,4 @@
+{
+  "user": { "id": 1000001, "name": "Fixture User" },
+  "future_unknown_field": { "nested": true }
+}

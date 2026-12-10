@@ -1,0 +1,5 @@
+{
+  "calendar_virtual_users": [
+    { "id": "fixture-virtual-1", "name": "Fixture Virtual", "calendar_id": 900001, "deactivated_at": null }
+  ]
+}
