@@ -1,0 +1,7 @@
+{
+  "calendar_labels": [
+    { "id": 1, "calendar_id": 900001, "name": "Fixture Label A", "color": 111, "default_color": 111, "order": 0 },
+    { "id": 2, "calendar_id": 900001, "name": "Fixture Label B", "color": 222, "default_color": 222, "order": 1 }
+  ],
+  "since": 1700000000000
+}
