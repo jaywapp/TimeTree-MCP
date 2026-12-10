@@ -96,6 +96,15 @@ npm run build
 
 パスは実際に clone したリポジトリのパスに置き換えてください。GUI クライアントが `node` を見つけられない場合は、`command -v node` の結果の絶対パスを `command` に指定してください。その後 Claude Desktop を再起動します（Cmd+Q で終了して再起動）。
 
+**オプションの環境変数:**
+
+| 変数 | デフォルト | 動作 |
+|---|---|---|
+| `TIMETREE_READ_ONLY` | オフ | `1`/`true` に設定すると読み取りツールのみを公開します。作成・更新・削除ツールは登録されず、直接呼び出すと "Read-only mode" エラーが返ります。 |
+| `TIMETREE_DEFAULT_TIMEZONE` | システムのタイムゾーン | `create_event` で `start_timezone`/`end_timezone` を省略した場合に使う IANA 名(例: `Asia/Seoul`)。未設定の場合はサーバーを実行するマシンのタイムゾーンを使います(UTC ではありません)。無効な名前は拒否されます。終日の予定はタイムゾーンを省略すると `UTC` のままです。 |
+
+すべてのツールに MCP annotations(`readOnlyHint`, `destructiveHint`, `idempotentHint`)が付いており、クライアントは更新・削除の前に確認を求められます。
+
 📖 **すべての MCP クライアント（Claude Desktop Windows、Claude Code CLI、Codex、Antigravity、VS Code 系エディタなど）の設定:**
 → 詳細な設定手順は **[docs/MCP_CLIENTS.md](docs/MCP_CLIENTS.md)** を参照してください
 
