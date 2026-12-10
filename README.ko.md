@@ -96,6 +96,15 @@ npm run build
 
 경로를 실제 clone 경로로 바꾸세요. GUI 클라이언트가 `node`를 찾지 못하면 `command -v node` 결과의 절대경로를 `command`로 사용하세요. 그 다음 Claude Desktop을 재시작하세요 (Cmd+Q로 종료 후 재실행).
 
+**선택 환경 변수:**
+
+| 변수 | 기본값 | 동작 |
+|---|---|---|
+| `TIMETREE_READ_ONLY` | 꺼짐 | `1`/`true`로 설정하면 조회 도구만 노출합니다. 생성·수정·삭제 도구는 등록되지 않고, 직접 호출하면 "Read-only mode" 오류가 반환됩니다. |
+| `TIMETREE_DEFAULT_TIMEZONE` | 시스템 시간대 | `create_event`에서 `start_timezone`/`end_timezone`을 생략했을 때 쓸 IANA 이름(예: `Asia/Seoul`). 설정하지 않으면 서버를 실행하는 기기의 시간대를 사용합니다(UTC 아님). 잘못된 이름은 거부됩니다. 종일 일정은 시간대를 생략하면 `UTC`를 유지합니다. |
+
+모든 도구에는 MCP annotations(`readOnlyHint`, `destructiveHint`, `idempotentHint`)가 붙어 있어, 클라이언트가 수정·삭제 호출 전에 확인을 요청할 수 있습니다.
+
 📖 **모든 MCP 클라이언트 설정 (Claude Desktop Windows, Claude Code CLI, Codex, Antigravity, VS Code 에디터 등):**
 → 자세한 설정 방법은 **[docs/MCP_CLIENTS.md](docs/MCP_CLIENTS.md)** 참조
 

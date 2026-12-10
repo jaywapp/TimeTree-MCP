@@ -96,6 +96,15 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 Replace the path with your cloned repository path. If a GUI client cannot find `node`, use the absolute path from `command -v node` as `command`. Then restart Claude Desktop (Cmd+Q and reopen).
 
+**Optional environment variables:**
+
+| Variable | Default | Effect |
+|---|---|---|
+| `TIMETREE_READ_ONLY` | off | Set to `1`/`true` to expose only read tools. Create, update and delete tools are not registered, and a direct call to one returns a "Read-only mode" error. |
+| `TIMETREE_DEFAULT_TIMEZONE` | system timezone | IANA name (e.g. `Asia/Seoul`) used by `create_event` when `start_timezone`/`end_timezone` is omitted. If unset, the timezone of the machine running the server is used (not UTC). Invalid names are rejected. All-day events keep `UTC` when the timezone is omitted. |
+
+All tools also carry MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`) so clients can ask for confirmation before delete and update calls.
+
 📖 **For all MCP clients (Claude Desktop Windows, Claude Code CLI, Codex, Antigravity, VS Code editors, etc.):**
 → See **[docs/MCP_CLIENTS.md](docs/MCP_CLIENTS.md)** for detailed configuration instructions
 

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Added MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`) to every tool.
+- Added `TIMETREE_READ_ONLY` to expose only read tools; write and delete tools are not registered and direct calls return a clear error.
+- Added `TIMETREE_DEFAULT_TIMEZONE` and `timezone_applied` / `start_local` / `end_local` fields in event responses.
+
+### Changed
+- `create_event` no longer defaults omitted timezones to `UTC`; it uses `TIMETREE_DEFAULT_TIMEZONE`, then the system timezone. All-day events still default to `UTC`. Invalid timezone names are rejected.
+
 ## [0.3.0] - 2026-05-25
 
 ### Added

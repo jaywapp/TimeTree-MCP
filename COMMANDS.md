@@ -85,8 +85,8 @@ Creates a new event in a calendar.
 | `start_at` | Yes | Start time (Unix timestamp in ms) |
 | `end_at` | Yes | End time (Unix timestamp in ms) |
 | `all_day` | No | All-day event (default: false) |
-| `start_timezone` | No | e.g., "Asia/Seoul" (default: UTC) |
-| `end_timezone` | No | e.g., "Asia/Seoul" (default: UTC) |
+| `start_timezone` | No | e.g., "Asia/Seoul" (default: `TIMETREE_DEFAULT_TIMEZONE`, then the system timezone; all-day events: UTC) |
+| `end_timezone` | No | e.g., "Asia/Seoul" (default: `TIMETREE_DEFAULT_TIMEZONE`, then the system timezone; all-day events: UTC) |
 | `label_id` | No | Color 1-10 (see [Label Colors](#label-colors)) |
 | `note` | No | Event description |
 | `location` | No | Event location |
@@ -236,5 +236,5 @@ Events can be color-coded with `label_id` 1-10:
 ## Notes
 
 - **All-day events**: TimeTree uses inclusive end dates. A Feb 15-16 event sets `end_at` to Feb 16 00:00, not Feb 17.
-- **Timezones**: Default is UTC. Specify timezone for accurate local times.
+- **Timezones**: When `create_event` omits a timezone, `TIMETREE_DEFAULT_TIMEZONE` is used, then the timezone of the machine running the server (not UTC). All-day events keep UTC. Specify the timezone for accurate local times.
 - **Write operations** (create/update/delete) require a CSRF token, which is managed automatically.

@@ -9,6 +9,7 @@ import { InvalidCalendarError, TimeTreeAPIError } from '../client/api.js';
 import { logger } from '../utils/logger.js';
 import { getLabelColorName } from '../types/label-colors.js';
 import type { ChecklistItem, Event } from '../types/timetree.js';
+import { InvalidTimezoneError, formatLocalTime, resolveEventTimezone, resolveTimezone } from '../utils/timezone.js';
 
 const ChecklistSchema = z.array(z.object({
   checked: z.boolean().default(false).describe('Whether the checklist item is checked'),
@@ -38,8 +39,10 @@ function formatEvent(event: Event) {
     title: event.title,
     start_at: new Date(event.start_at).toISOString(),
     start_timezone: event.start_timezone || null,
+    start_local: !event.all_day && event.start_timezone ? formatLocalTime(event.start_at, event.start_timezone) : null,
     end_at: new Date(event.end_at).toISOString(),
     end_timezone: event.end_timezone || null,
+    end_local: !event.all_day && event.end_timezone ? formatLocalTime(event.end_at, event.end_timezone) : null,
     all_day: event.all_day,
     label_id: event.label_id || null,
     label_color: event.label_id ? getLabelColorName(event.label_id) : null,
@@ -78,6 +81,10 @@ function errorContent(error: string, message: string, details?: unknown) {
 }
 
 function commonWriteError(error: unknown, action: string) {
+  if (error instanceof InvalidTimezoneError) {
+    return errorContent('Invalid timezone', error.message);
+  }
+
   if (error instanceof InvalidCalendarError) {
     return errorContent(
       'Invalid calendar',
@@ -119,9 +126,9 @@ export const CreateEventInputSchema = z.object({
   title: z.string().min(1).describe('Event title'),
   all_day: z.boolean().default(false).describe('Whether this is an all-day event'),
   start_at: z.number().describe('Event start time as Unix timestamp in milliseconds'),
-  start_timezone: z.string().default('UTC').describe('Start timezone (e.g., "Asia/Seoul", "America/New_York")'),
+  start_timezone: z.string().optional().describe('Start timezone (IANA name). Omit to use TIMETREE_DEFAULT_TIMEZONE, then the server system timezone'),
   end_at: z.number().describe('Event end time as Unix timestamp in milliseconds'),
-  end_timezone: z.string().default('UTC').describe('End timezone (e.g., "Asia/Seoul", "America/New_York")'),
+  end_timezone: z.string().optional().describe('End timezone (IANA name). Omit to use TIMETREE_DEFAULT_TIMEZONE, then the server system timezone'),
   label_id: z.number().min(1).max(10).optional().describe('Color label ID (1-10). See description for color mapping.'),
   category: z.number().default(1).describe('Event category (default: 1; memos use category=2)'),
   note: z.string().optional().describe('Event notes/description'),
@@ -140,7 +147,9 @@ export function createCreateEventTool(apiClient: TimeTreeAPIClient) {
     name: 'create_event',
     description:
       'Create a new event in a TimeTree calendar. Requires CSRF token (automatically managed). ' +
-      'Returns the created event with UUID. ' +
+      'Returns the created event with UUID, stored start/end instants (ISO UTC) and the timezone applied (start_local/end_local show the wall-clock time). ' +
+      'If start_timezone/end_timezone is omitted it is interpreted in the TIMETREE_DEFAULT_TIMEZONE environment variable if set, otherwise the MCP server machine system timezone (not UTC); pass an IANA name such as "Asia/Seoul" to be explicit. ' +
+      'All-day events keep UTC when the timezone is omitted. ' +
       'Label colors (label_id 1-10): 1=Emerald green, 2=Modern cyan, 3=Deep sky blue, 4=Pastel brown, ' +
       '5=Midnight black, 6=Apple red, 7=French rose, 8=Coral pink, 9=Bright orange, 10=Soft violet. ' +
       'Supports checklist, attendees, virtual attendees, alerts, RRULE recurrence strings, and category override.',
@@ -162,13 +171,16 @@ export function createCreateEventTool(apiClient: TimeTreeAPIClient) {
         },
         start_timezone: {
           type: 'string',
-          description: 'Start timezone (default: UTC). Examples: "Asia/Seoul", "America/New_York"',
+          description: 'Start timezone (IANA name, e.g. "Asia/Seoul"). If omitted: TIMETREE_DEFAULT_TIMEZONE, else the server system timezone',
         },
         end_at: {
           type: 'number',
           description: 'Event end time as Unix timestamp in milliseconds. For all-day events, TimeTree uses an inclusive end date.',
         },
-        end_timezone: { type: 'string', description: 'End timezone (default: UTC)' },
+        end_timezone: {
+          type: 'string',
+          description: 'End timezone (IANA name). If omitted: TIMETREE_DEFAULT_TIMEZONE, else the server system timezone',
+        },
         label_id: {
           type: 'number',
           description: 'Color label ID (1-10). 1=Emerald, 2=Cyan, 3=Blue, 4=Brown, 5=Black, 6=Red, 7=Rose, 8=Pink, 9=Orange, 10=Violet',
@@ -220,15 +232,17 @@ export function createCreateEventTool(apiClient: TimeTreeAPIClient) {
     handler: async (args: unknown) => {
       try {
         const input = CreateEventInputSchema.parse(args);
+        const startTz = resolveEventTimezone(input.start_timezone, input.all_day);
+        const endTz = resolveEventTimezone(input.end_timezone, input.all_day);
         logger.info('Tool: create_event called', { calendar_id: input.calendar_id, title: input.title });
 
         const event = await apiClient.createEvent(input.calendar_id.toString(), {
           title: input.title,
           all_day: input.all_day,
           start_at: input.start_at,
-          start_timezone: input.start_timezone,
+          start_timezone: startTz.timezone,
           end_at: input.end_at,
-          end_timezone: input.end_timezone,
+          end_timezone: endTz.timezone,
           label_id: input.label_id,
           category: input.category,
           note: input.note,
@@ -251,6 +265,10 @@ export function createCreateEventTool(apiClient: TimeTreeAPIClient) {
                 {
                   success: true,
                   message: 'Event created successfully',
+                  timezone_applied: {
+                    start: startTz,
+                    end: endTz,
+                  },
                   event: formatEvent(event),
                 },
                 null,
@@ -298,7 +316,8 @@ export function createUpdateEventTool(apiClient: TimeTreeAPIClient) {
     name: 'update_event',
     description:
       'Update an existing event in a TimeTree calendar. Only provide the fields you want to change. ' +
-      'Requires CSRF token (automatically managed). Returns the updated event. ' +
+      'Requires CSRF token (automatically managed). Returns the updated event with stored start/end instants and timezones. ' +
+      'Timezones you omit are left unchanged (no default is applied on update); set start_timezone/end_timezone to an IANA name when moving the time. ' +
       'Supports checklist, attendees, virtual attendees, alerts, RRULE recurrence strings, and category override.',
     inputSchema: {
       type: 'object',
@@ -359,6 +378,9 @@ export function createUpdateEventTool(apiClient: TimeTreeAPIClient) {
     handler: async (args: unknown) => {
       try {
         const input = UpdateEventInputSchema.parse(args);
+        // Validate only; omitted timezones are left unchanged on update.
+        if (input.start_timezone !== undefined) resolveTimezone(input.start_timezone);
+        if (input.end_timezone !== undefined) resolveTimezone(input.end_timezone);
         logger.info('Tool: update_event called', {
           calendar_id: input.calendar_id,
           event_uuid: input.event_uuid,

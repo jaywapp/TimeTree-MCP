@@ -15,7 +15,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { TimeTreeAuthManager } from './client/auth.js';
 import { TimeTreeAPIClient } from './client/api.js';
-import { registerTools } from './tools/index.js';
+import { isReadOnlyMode, isWriteTool, registerTools } from './tools/index.js';
 import { logger, summarizeToolArguments } from './utils/logger.js';
 
 // Version
@@ -82,7 +82,11 @@ async function main() {
   );
 
   // Register tools
-  const tools = registerTools(apiClient);
+  const readOnly = isReadOnlyMode();
+  const tools = registerTools(apiClient, { readOnly });
+  if (readOnly) {
+    logger.info('Read-only mode enabled (TIMETREE_READ_ONLY): write and delete tools are not registered');
+  }
 
   // Handle list_tools request
   server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -91,6 +95,7 @@ async function main() {
         name: tool.name,
         description: tool.description,
         inputSchema: tool.inputSchema,
+        annotations: tool.annotations,
       })),
     };
   });
@@ -102,6 +107,26 @@ async function main() {
     logger.info('Tool called', { name, ...summarizeToolArguments(args) });
 
     const tool = tools.find((t) => t.name === name);
+
+    if (!tool && readOnly && isWriteTool(name)) {
+      logger.warn('Blocked write tool in read-only mode', { name });
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                error: 'Read-only mode',
+                message: `Tool "${name}" is disabled because TIMETREE_READ_ONLY is enabled. Unset it in the MCP server environment to allow changes.`,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+        isError: true,
+      };
+    }
 
     if (!tool) {
       logger.error('Unknown tool', { name });
