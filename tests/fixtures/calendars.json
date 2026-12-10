@@ -1,0 +1,29 @@
+{
+  "calendars": [
+    {
+      "id": 900001,
+      "name": "Fixture Calendar Alpha",
+      "alias_code": "FIXALPHA",
+      "type": 1,
+      "color": 3,
+      "purpose": "personal",
+      "deactivated_at": null,
+      "created_at": 1700000000000,
+      "updated_at": 1700000100000,
+      "calendar_users": [
+        { "id": 11, "user_id": 21, "name": "Fixture Owner", "role": 1, "deactivated_at": null },
+        { "id": 12, "user_id": 22, "name": "Fixture Member", "role": 0, "deactivated_at": null },
+        { "id": 13, "user_id": 23, "name": "Fixture Former Member", "role": 0, "deactivated_at": 1700000050000 }
+      ],
+      "calendar_labels": [
+        { "id": 1, "name": "Fixture Label", "color": 1, "default_color": 1 }
+      ]
+    },
+    {
+      "id": 900002,
+      "name": "Fixture Calendar Archived",
+      "deactivated_at": 1700000200000
+    }
+  ],
+  "since": 1700000300000
+}

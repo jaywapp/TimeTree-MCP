@@ -1,0 +1,33 @@
+{
+  "events": [
+    {
+      "id": "fixture-event-0001",
+      "uuid": "fixture-event-0001",
+      "calendar_id": 900001,
+      "title": "Fixture Event One",
+      "all_day": false,
+      "start_at": 1700001000000,
+      "start_timezone": "UTC",
+      "end_at": 1700004600000,
+      "end_timezone": "UTC",
+      "category": 1,
+      "type": 0,
+      "author_id": 21,
+      "label_id": 1,
+      "location": null,
+      "location_lat": "37.0",
+      "location_lon": 127.0,
+      "url": null,
+      "note": "fixture note",
+      "attendees": [21, 22],
+      "recurrences": [],
+      "alerts": [],
+      "attachment": null,
+      "deactivated_at": null,
+      "created_at": 1700000900000,
+      "updated_at": 1700000950000
+    }
+  ],
+  "chunk": true,
+  "since": 1700000950000
+}

@@ -1,0 +1,19 @@
+{
+  "events": [
+    {
+      "id": "fixture-event-0002",
+      "uuid": "fixture-event-0002",
+      "calendar_id": 900001,
+      "title": "Fixture Event Two",
+      "all_day": true,
+      "start_at": 1700100000000,
+      "end_at": 1700186400000,
+      "attendees": [],
+      "attachment": { "url": null, "content": "", "checklist": [], "virtual_user_attendees": [] },
+      "created_at": 1700001000000,
+      "updated_at": 1700001100000
+    }
+  ],
+  "chunk": false,
+  "since": 1700001100000
+}
